@@ -91,62 +91,38 @@ create_bone(
 )
 
 # Arms
-create_bone(
-    "UpperArm.L",
-    (-0.58, 0, 2.12),
-    (-0.88, 0, 1.95),
-    "Spine"
-)
+for side, sign in [("L", -1), ("R", 1)]:
 
-create_bone(
-    "Forearm.L",
-    (-0.88, 0, 1.95),
-    (-0.95, -0.1, 2.45),
-    "UpperArm.L"
-)
+    create_bone(
+        f"UpperArm.{side}",
+        (sign * 0.58, 0, 2.12),
+        (sign * 0.63, 0, 1.70),
+        "Spine"
+    )
 
-create_bone(
-    "UpperArm.R",
-    (0.58, 0, 2.12),
-    (0.9, 0, 1.95),
-    "Spine"
-)
-
-create_bone(
-    "Forearm.R",
-    (0.9, 0, 1.95),
-    (1.0, -0.1, 2.35),
-    "UpperArm.R"
-)
+    create_bone(
+        f"Forearm.{side}",
+        (sign * 0.63, 0, 1.70),
+        (sign * 0.66, -0.02, 1.30),
+        f"UpperArm.{side}"
+    )
 
 # Legs
-create_bone(
-    "Thigh.L",
-    (-0.2, 0, 1.12),
-    (-0.33, 0, 0.7),
-    "Root"
-)
+for side, sign in [("L", -1), ("R", 1)]:
 
-create_bone(
-    "Shin.L",
-    (-0.33, 0, 0.7),
-    (-0.5, -0.05, 0.42),
-    "Thigh.L"
-)
+    create_bone(
+        f"Thigh.{side}",
+        (sign * 0.2, 0, 1.12),
+        (sign * 0.238, -0.01, 0.77),
+        "Root"
+    )
 
-create_bone(
-    "Thigh.R",
-    (0.2, 0, 1.12),
-    (0.62, 0, 0.98),
-    "Root"
-)
-
-create_bone(
-    "Shin.R",
-    (0.62, 0, 0.98),
-    (0.85, -0.05, 0.55),
-    "Thigh.R"
-)
+    create_bone(
+        f"Shin.{side}",
+        (sign * 0.238, -0.01, 0.77),
+        (sign * 0.276, -0.02, 0.42),
+        f"Thigh.{side}"
+    )
 
 # Finish
 bpy.ops.object.mode_set(mode="OBJECT")

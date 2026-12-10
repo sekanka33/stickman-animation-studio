@@ -88,35 +88,22 @@ create_bone(
     "Neck"
 )
 
-# Left arm - crossed
-create_bone(
-    "UpperArm.L",
-    (-0.58, -0.05, 2.1),
-    (-0.55, -0.32, 1.8),
-    "Spine"
-)
+# Arms
+for side, sign in [("L", -1), ("R", 1)]:
 
-create_bone(
-    "Forearm.L",
-    (-0.55, -0.32, 1.8),
-    (0.25, -0.42, 1.95),
-    "UpperArm.L"
-)
+    create_bone(
+        f"UpperArm.{side}",
+        (sign * 0.58, 0, 2.12),
+        (sign * 0.63, 0, 1.70),
+        "Spine"
+    )
 
-# Right arm - crossed
-create_bone(
-    "UpperArm.R",
-    (0.58, -0.05, 2.1),
-    (0.55, -0.32, 1.72),
-    "Spine"
-)
-
-create_bone(
-    "Forearm.R",
-    (0.55, -0.32, 1.72),
-    (-0.3, -0.5, 1.88),
-    "UpperArm.R"
-)
+    create_bone(
+        f"Forearm.{side}",
+        (sign * 0.63, 0, 1.70),
+        (sign * 0.66, -0.02, 1.30),
+        f"UpperArm.{side}"
+    )
 
 # Legs
 for side, sign in [("L", -1), ("R", 1)]:
@@ -124,14 +111,14 @@ for side, sign in [("L", -1), ("R", 1)]:
     create_bone(
         f"Thigh.{side}",
         (sign * 0.2, 0, 1.12),
-        (sign * 0.35, 0, 0.7),
+        (sign * 0.238, -0.01, 0.77),
         "Root"
     )
 
     create_bone(
         f"Shin.{side}",
-        (sign * 0.35, 0, 0.7),
-        (sign * 0.55, -0.05, 0.35),
+        (sign * 0.238, -0.01, 0.77),
+        (sign * 0.276, -0.02, 0.42),
         f"Thigh.{side}"
     )
 

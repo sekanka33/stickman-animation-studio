@@ -100,14 +100,14 @@ for side, sign in [("L", -1), ("R", 1)]:
     create_bone(
         f"UpperArm.{side}",
         (sign * 0.4, 0, 2.3),
-        (sign * 0.85, 0, 1.9),
+        (sign * 0.5, 0, 1.85),
         "Spine"
     )
 
     create_bone(
         f"Forearm.{side}",
-        (sign * 0.85, 0, 1.9),
-        (sign * 0.48, -0.22, 1.6),
+        (sign * 0.5, 0, 1.85),
+        (sign * 0.54, -0.02, 1.4),
         f"UpperArm.{side}"
     )
 
@@ -117,14 +117,14 @@ for side, sign in [("L", -1), ("R", 1)]:
     create_bone(
         f"Thigh.{side}",
         (sign * 0.18, 0, 1.4),
-        (sign * 0.55, 0, 0.8),
+        (sign * 0.24, 0, 0.8),
         "Root"
     )
 
     create_bone(
         f"Shin.{side}",
-        (sign * 0.55, 0, 0.8),
-        (sign * 0.6, -0.1, 0.2),
+        (sign * 0.24, 0, 0.8),
+        (sign * 0.3, 0, 0.2),
         f"Thigh.{side}"
     )
 

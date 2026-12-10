@@ -5,9 +5,11 @@ HOW TO USE
   1. Open Blender (2.9x / 3.x / 4.x all work).
   2. Go to the "Scripting" workspace -> New -> paste this script -> Run Script (Alt+P).
   3. Three characters appear side by side:
-        left   = Cheeky schoolboy (finger guns, tongue out)
-        middle = Mischievous schoolboy (arms crossed, side-eye grin)
-        right  = Angry principal (clipboard, hand on hip)
+        left   = Cheeky schoolboy (tongue out)
+        middle = Mischievous schoolboy (side-eye grin)
+        right  = Angry principal (clipboard)
+     All three now stand upright: straight back, arms relaxed at the sides,
+     straight legs, feet shoulder-width apart.
   4. Switch the viewport to Material Preview / Rendered to see the colours + ink outlines.
 
 SETTINGS (edit these)
@@ -26,6 +28,7 @@ SPACING = 3.6               # distance between characters on the X axis
 CLEAR_SCENE = True          # delete everything in the scene first
 SETUP_SCENE = True          # add camera, lights, white background
 OUTLINE_THICKNESS = 0.018   # thickness of the black cartoon outline
+FINGER_GUNS = False         # True = cheeky boy keeps finger-gun hands (held low, pointing forward)
 
 # ----------------------------------------------------------------------------
 # COLOURS
@@ -308,8 +311,8 @@ def build_boy(kind):
     box("CollarL", (-0.1, -0.17, 2.36), (0.16, 0.05, 0.1), COL["white"], rot=(0, 0.6, 0.3), bevel=0.01)
     box("CollarR", (0.1, -0.17, 2.36), (0.16, 0.05, 0.1), COL["white"], rot=(0, -0.6, -0.3), bevel=0.01)
     box("Shorts", (0, 0, 1.35), (0.66, 0.42, 0.5), cloth, bevel=0.05)
-    box("SleeveL", (-0.5, 0, 2.2), (0.28, 0.34, 0.26), COL["white"], rot=(0, -0.45, 0), bevel=0.04)
-    box("SleeveR", (0.5, 0, 2.2), (0.28, 0.34, 0.26), COL["white"], rot=(0, 0.45, 0), bevel=0.04)
+    box("SleeveL", (-0.5, 0, 2.2), (0.28, 0.34, 0.26), COL["white"], rot=(0, -0.2, 0), bevel=0.04)
+    box("SleeveR", (0.5, 0, 2.2), (0.28, 0.34, 0.26), COL["white"], rot=(0, 0.2, 0), bevel=0.04)
 
     # ---- striped tie
     box("TieKnot", (0, -0.205, 2.3), (0.11, 0.04, 0.1), COL["tie_dark"], bevel=0.01)
@@ -325,34 +328,29 @@ def build_boy(kind):
         box(f"Strap{sx}", (sx * 0.29, -0.2, 2.0), (0.08, 0.05, 0.7), COL["navy"], bevel=0.015)
         box(f"StrapTop{sx}", (sx * 0.29, -0.0, 2.38), (0.08, 0.4, 0.05), COL["navy"], bevel=0.015)
 
-    # ---- pose
+    # ---- pose: relaxed, upright standing
+    # arms hang at the sides, legs are straight, feet shoulder-width apart
+    for side, sx in (("L", -1), ("R", 1)):
+        wrist = Vector((sx * 0.66, -0.02, 1.30))
+        stick(f"Arm{side}", [(sx * 0.58, 0, 2.12), (sx * 0.63, 0, 1.70), wrist])
+        if cheeky and FINGER_GUNS:
+            finger_gun(f"Gun{side}", wrist, (sx * 0.15, -1, -0.2))
+        elif cheeky:
+            hand_glove(f"Gun{side}_palm", wrist, 0.12)
+        else:
+            hand_glove(f"Hand{side}", wrist, 0.1, COL["skin"])
+
+    for side, sx in (("L", -1), ("R", 1)):
+        hip = Vector((sx * 0.2, 0, 1.12))
+        # toes turned out a little, like a natural stance
+        top = school_shoe(f"Foot{side}", (sx * 0.28, -0.05, 0.14), (0, 0, sx * 0.12), cloth)
+        stick(f"Leg{side}", [hip, (hip + top) / 2, top])
+
     if cheeky:
-        # arms: finger guns pointing out to both sides
-        stick("ArmL", [(-0.58, 0, 2.12), (-0.88, 0, 1.95), (-0.95, -0.1, 2.45)])
-        finger_gun("GunL", (-0.95, -0.1, 2.5), (-1, 0, 0.12))
-        stick("ArmR", [(0.58, 0, 2.12), (0.9, 0, 1.95), (1.0, -0.1, 2.35)])
-        finger_gun("GunR", (1.0, -0.1, 2.4), (1, 0, 0.08))
-        # standing leg
-        top = school_shoe("FootL", (-0.5, -0.05, 0.14), (0, 0, 0.3), cloth)
-        stick("LegL", [(-0.2, 0, 1.12), (-0.33, 0, 0.7), top])
-        # kicked-up leg
-        top = school_shoe("FootR", (0.85, -0.05, 0.55), (-0.5, 0, math.radians(75)), cloth)
-        stick("LegR", [(0.2, 0, 1.12), (0.62, 0, 0.98), top])
         # "ping!" action lines next to the head
         for i, (x, z, a) in enumerate(((1.05, 3.3, -0.7), (1.15, 3.05, -0.15), (1.05, 2.82, 0.4))):
             box(f"Action{i}", (x, 0, z), (0.35, 0.03, 0.045), COL["black"], rot=(0, a, 0),
                 outline=False, bevel=0.01)
-    else:
-        # arms crossed over the chest
-        stick("ArmL", [(-0.58, -0.05, 2.1), (-0.55, -0.32, 1.8), (0.25, -0.42, 1.95)])
-        hand_glove("HandL", (0.25, -0.42, 1.95), 0.1, COL["skin"])
-        stick("ArmR", [(0.58, -0.05, 2.1), (0.55, -0.32, 1.72), (-0.3, -0.5, 1.88)])
-        hand_glove("HandR", (-0.3, -0.5, 1.88), 0.1, COL["skin"])
-        # wide, cocky stance
-        top = school_shoe("FootL", (-0.55, -0.05, 0.14), (0, 0, 0.15), cloth)
-        stick("LegL", [(-0.2, 0, 1.12), top])
-        top = school_shoe("FootR", (0.55, -0.05, 0.14), (0, 0, -0.15), cloth)
-        stick("LegR", [(0.2, 0, 1.12), top])
 
 
 # ----------------------------------------------------------------------------
@@ -390,26 +388,26 @@ def build_principal():
     box("TieKnot", (0, -0.24, 2.3), (0.09, 0.03, 0.08), COL["red"], bevel=0.008)
     box("Tie", (0, -0.24, 2.0), (0.1, 0.025, 0.5), COL["red"], rot=(0, 0.0, 0), bevel=0.008)
 
-    # ---- long stick legs + black shoes
+    # ---- straight legs, feet shoulder-width apart, toes turned out a little
     for sx in (-1, 1):
-        fx = sx * 0.55
+        fx = sx * 0.3
         sphere(f"Shoe{sx}", (fx + sx * 0.05, -0.1, 0.11), 0.2, COL["black"], scale=(1.2, 2.0, 0.55),
-               rot=(0, 0, sx * -0.2))
+               rot=(0, 0, sx * 0.12))
         stick(f"Leg{sx}", [(sx * 0.18, 0, 1.4), (fx, 0, 0.2)])
 
-    # ---- left arm (viewer's left): hand on hip
-    stick("ArmHip", [(-0.4, 0, 2.3), (-0.85, 0, 1.9), (-0.5, -0.22, 1.62)])
-    hand_glove("HandHip", (-0.48, -0.26, 1.6), 0.14)
+    # ---- left arm (viewer's left): relaxed at the side
+    stick("ArmHip", [(-0.4, 0, 2.3), (-0.5, 0, 1.85), (-0.54, -0.02, 1.4)])
+    hand_glove("HandHip", (-0.54, -0.02, 1.34), 0.14)
 
-    # ---- right arm: holds the clipboard
-    F = Frame((0.78, -0.55, 2.3), (0, 0.25, 0))
+    # ---- right arm: relaxed, carrying the clipboard at his side
+    hand_pos = Vector((0.54, -0.05, 1.36))
+    F = Frame((0.74, -0.02, 1.02), (0, 0, 0))
     box("Clipboard", F.c, (0.55, 0.05, 0.75), COL["board"], rot=F.rot, bevel=0.015)
     box("ClipMetal", F.p((0, -0.04, 0.38)), (0.2, 0.05, 0.1), COL["clip"], rot=F.rot, bevel=0.01)
     for i, z in enumerate((0.2, 0.08, -0.04)):
         box(f"PaperLine{i}", F.p((0, -0.03, z)), (0.34, 0.012, 0.018), COL["black"],
             rot=F.rot, outline=False, bevel=0.003)
-    hand_pos = F.p((0.29, -0.05, -0.12))
-    stick("ArmClip", [(0.4, 0, 2.3), (0.62, -0.2, 1.85), hand_pos])
+    stick("ArmClip", [(0.4, 0, 2.3), (0.5, 0, 1.85), hand_pos])
     hand_glove("HandClip", hand_pos, 0.14)
 
     # ---- "grr!" action lines
